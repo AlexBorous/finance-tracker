@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {parseAadeAccountSnapshot} from '../../lib/aade-account';
+const snapshot={checkedAt:'2026-11-11T17:27:00Z',source:'myAADE browser',unregulated:0,regulated:0,overdue:0};
+assert.equal(parseAadeAccountSnapshot(null),null);
+assert.equal(parseAadeAccountSnapshot({}),null);
+assert.equal(parseAadeAccountSnapshot({...snapshot,regulated:undefined}),null);
+assert.equal(parseAadeAccountSnapshot({...snapshot,unregulated:-1}),null);
+assert.equal(parseAadeAccountSnapshot({...snapshot,checkedAt:'invalid'}),null);
+assert.deepEqual(parseAadeAccountSnapshot(snapshot),snapshot);
+console.log('AADE snapshot: verified zero allowed, missing or malformed balances remain unknown: ok');

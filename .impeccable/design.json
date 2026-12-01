@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-11T19:14:02.844726Z",
+  "title": "Design System: Finance Tracker",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent"
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Accent Soft"
+      },
+      "warn": {
+        "role": "primary",
+        "displayName": "Warn"
+      },
+      "warn-soft": {
+        "role": "primary",
+        "displayName": "Warn Soft"
+      },
+      "bad": {
+        "role": "primary",
+        "displayName": "Bad"
+      },
+      "bad-soft": {
+        "role": "primary",
+        "displayName": "Bad Soft"
+      },
+      "in": {
+        "role": "primary",
+        "displayName": "In"
+      },
+      "out": {
+        "role": "neutral",
+        "displayName": "Out"
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail"
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink"
+      },
+      "rail-muted": {
+        "role": "neutral",
+        "displayName": "Rail Muted"
+      },
+      "highlight": {
+        "role": "primary",
+        "displayName": "Highlight"
+      },
+      "highlight-ink": {
+        "role": "primary",
+        "displayName": "Highlight Ink"
+      },
+      "c-in": {
+        "role": "primary",
+        "displayName": "C In"
+      },
+      "c-biz": {
+        "role": "primary",
+        "displayName": "C Biz"
+      },
+      "c-tax": {
+        "role": "primary",
+        "displayName": "C Tax"
+      },
+      "c-pers": {
+        "role": "primary",
+        "displayName": "C Pers"
+      },
+      "c-grid": {
+        "role": "neutral",
+        "displayName": "C Grid"
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Dark Bg"
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface"
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink"
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted"
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line"
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Accent"
+      },
+      "dark-accent-soft": {
+        "role": "primary",
+        "displayName": "Dark Accent Soft"
+      },
+      "dark-warn": {
+        "role": "primary",
+        "displayName": "Dark Warn"
+      },
+      "dark-warn-soft": {
+        "role": "primary",
+        "displayName": "Dark Warn Soft"
+      },
+      "dark-bad": {
+        "role": "primary",
+        "displayName": "Dark Bad"
+      },
+      "dark-bad-soft": {
+        "role": "primary",
+        "displayName": "Dark Bad Soft"
+      },
+      "dark-in": {
+        "role": "primary",
+        "displayName": "Dark In"
+      },
+      "dark-out": {
+        "role": "neutral",
+        "displayName": "Dark Out"
+      },
+      "dark-c-in": {
+        "role": "primary",
+        "displayName": "Dark C In"
+      },
+      "dark-c-biz": {
+        "role": "primary",
+        "displayName": "Dark C Biz"
+      },
+      "dark-c-tax": {
+        "role": "primary",
+        "displayName": "Dark C Tax"
+      },
+      "dark-c-pers": {
+        "role": "primary",
+        "displayName": "Dark C Pers"
+      },
+      "dark-c-grid": {
+        "role": "neutral",
+        "displayName": "Dark C Grid"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Retained display",
+        "purpose": "Retained display token for older selectors; the current overview uses the compact headline scale."
+      },
+      "figure": {
+        "displayName": "Financial figure",
+        "purpose": "Yearly summary amounts with tabular numerals."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Shared press, arrow and disclosure feedback."
+      },
+      {
+        "name": "press-and-arrow",
+        "value": "160ms",
+        "purpose": "Button press and fine-pointer action arrow response."
+      },
+      {
+        "name": "feedback",
+        "value": "200ms",
+        "purpose": "Notice, disclosure and VAT amount opacity response."
+      },
+      {
+        "name": "reduced-feedback",
+        "value": "100ms",
+        "purpose": "Reduced-motion opacity response; no press or arrow transform."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "rail-compact",
+        "value": "1180px"
+      },
+      {
+        "name": "summary-stack",
+        "value": "980px"
+      },
+      {
+        "name": "worksheet-stack",
+        "value": "960px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "small-chart-label",
+        "value": "560px"
+      },
+      {
+        "name": "narrow-mobile",
+        "value": "390px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Save changes button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Save changes button extracted from the shared workspace.",
+      "html": "<button class=\"ds-button-primary\">Save changes</button>",
+      "css": ".ds-button-primary{font-family:var(--font-sans),sans-serif;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:5px;padding:8px 12px;font-size:13px;cursor:pointer;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out);}.ds-button-primary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}.ds-button-primary:active:not(:focus-visible):not(:disabled){transform:scale(.97)}@media(hover:hover) and (pointer:fine){.ds-button-primary:hover:not(:disabled){opacity:.85}}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:opacity 100ms ease}.ds-button-primary:active:not(:focus-visible):not(:disabled){transform:none;opacity:.8}}"
+    },
+    {
+      "name": "Cancel button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Cancel button extracted from the shared workspace.",
+      "html": "<button class=\"ds-button-ghost\">Cancel</button>",
+      "css": ".ds-button-ghost{font-family:var(--font-sans),sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 12px;font-size:13px;cursor:pointer;transition:transform 160ms var(--ease-out),opacity 160ms var(--ease-out);}.ds-button-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}.ds-button-ghost:active:not(:focus-visible):not(:disabled){transform:scale(.97)}@media(hover:hover) and (pointer:fine){.ds-button-ghost:hover:not(:disabled){opacity:.85}}@media(prefers-reduced-motion:reduce){.ds-button-ghost{transition:opacity 100ms ease}.ds-button-ghost:active:not(:focus-visible):not(:disabled){transform:none;opacity:.8}}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field extracted from the shared workspace.",
+      "html": "<label class=\"ds-field\">Invoice reference<input placeholder=\"Add a reference\" /></label>",
+      "css": ".ds-field{font-family:var(--font-sans),sans-serif;display:grid;gap:8px;color:var(--ink);font-size:13px}.ds-field input{font-family:var(--font-sans),sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px 10px;caret-color:var(--accent)}.ds-field input::placeholder{color:var(--muted);opacity:1}.ds-field input:focus-visible{outline:2px solid var(--accent);outline-offset:3px;outline-offset:1px}"
+    },
+    {
+      "name": "Active navigation",
+      "kind": "nav",
+      "refersTo": "navigation-active",
+      "description": "Active navigation extracted from the shared workspace.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Preparation\"><a href=\"#\" aria-current=\"page\">Overview</a><a href=\"#\">Tax workspace</a></nav>",
+      "css": ".ds-nav{font-family:var(--font-sans),sans-serif;background:var(--rail);padding:18px;display:grid;gap:3px}.ds-nav a{color:var(--rail-ink);text-decoration:none;border-radius:5px;padding:10px 12px;font-size:13px;min-height:42px}.ds-nav a[aria-current]{background:var(--rail-highlight);color:#263e5b;font-weight:600}.ds-nav a:focus-visible{outline:2px solid var(--rail-highlight);outline-offset:2px}@media(hover:hover) and (pointer:fine){.ds-nav a:not([aria-current]):hover{background:#314155}}"
+    },
+    {
+      "name": "Warning pill",
+      "kind": "chip",
+      "refersTo": "warning-pill",
+      "description": "Warning pill extracted from the shared workspace.",
+      "html": "<span class=\"ds-pill\">Needs checking</span>",
+      "css": ".ds-pill{font-family:var(--font-sans),sans-serif;display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--warn-soft);color:var(--warn)}"
+    },
+    {
+      "name": "Record card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Record card extracted from the shared workspace.",
+      "html": "<article class=\"ds-card\"><p>Recorded amount</p><strong>\u20ac1,250.00</strong></article>",
+      "css": ".ds-card{font-family:var(--font-sans),sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:14px 16px}.ds-card p{color:var(--muted);font-size:13px;margin:0}.ds-card strong{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}"
+    },
+    {
+      "name": "Quarterly VAT worksheet",
+      "kind": "custom",
+      "description": "Fixed ink-palette worksheet showing recorded quarterly VAT with the qualification beside its figures.",
+      "html": "<aside class=\"ds-quarter\"><header><h2>VAT position</h2><span>Q4 / 2026</span></header><dl><div><dt>VAT charged</dt><dd>\u20ac2,400.00</dd></div><div><dt>Input VAT recorded</dt><dd>\u20ac960.00</dd></div><div class=\"ds-quarter-difference\"><dt>Recorded difference</dt><dd>\u20ac1,440.00</dd></div></dl><p>Before payments and credits. Input VAT remains subject to review.</p><a href=\"#\">Reconcile VAT <svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h16m-6-6 6 6-6 6\" /></svg></a></aside>",
+      "css": ".ds-quarter{font-family:var(--font-sans),sans-serif;background:var(--rail);color:var(--rail-ink);padding:24px;border-radius:6px;display:flex;flex-direction:column}.ds-quarter header{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.ds-quarter h2{margin:0;font-size:16px;font-weight:550}.ds-quarter header span{color:var(--rail-muted);font-size:12px;white-space:nowrap}.ds-quarter dl{margin:25px 0 0}.ds-quarter dl>div{display:flex;gap:16px;justify-content:space-between;padding:12px 0;border-bottom:1px solid #435267;font-size:13px}.ds-quarter dt{color:var(--rail-muted)}.ds-quarter dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-quarter dl>.ds-quarter-difference{align-items:baseline;padding-block:17px}.ds-quarter-difference dt{color:var(--rail-ink)}.ds-quarter-difference dd{font-size:28px;letter-spacing:-.03em;font-weight:500}.ds-quarter p{color:var(--rail-muted);font-size:12px;line-height:1.65;margin:15px 0 20px;max-width:38ch}.ds-quarter>a{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--rail-ink);font-size:13px;text-decoration:none}.ds-quarter a:focus-visible{outline:2px solid var(--rail-highlight);outline-offset:3px}@media(hover:hover) and (pointer:fine){.ds-quarter a:hover{text-decoration:underline;text-underline-offset:4px}}@media(max-width:760px){.ds-quarter{padding:22px}.ds-quarter dl{margin-top:16px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ink & mist",
+    "overview": "A matte ink rail frames a cool stone-tinted workspace. Commissioner gives Greek bookkeeping terms and English interface copy one clear voice; pale slate blue marks the current destination. A dark quarterly VAT worksheet and live accountant questions give the overview its working identity. Density comes from aligned figures, restrained corners and ruled records.\n\nThe system supports a private finance workspace with tax and accountant preparation as its priority. Evidence, qualifications and next actions belong beside the relevant figures. The implemented overview begins with count-led preparation beside a quarterly VAT worksheet, then previews pending accountant questions before the year's records. Chart, budget and category sections sit directly on the workspace ground.",
+    "keyCharacteristics": [
+      "Ink navigation, cool stone workspace and a persistent soft slate-blue emphasis.",
+      "Commissioner hierarchy with aligned financial figures.",
+      "Count-led preparation rows, a dark VAT worksheet and real accountant correspondence.",
+      "Explicit labels, visible focus and inline mobile navigation."
+    ],
+    "rules": [
+      {
+        "name": "The Highlight Continuity Rule",
+        "body": "Rail selection stays pale blue in both appearances. The VAT worksheet keeps the fixed ink rail palette in both appearances; workspace and record surfaces switch their semantic roles. Retained highlight utility surfaces use deep slate blue with pale text in dark mode.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** use semantic color roles so record surfaces adapt to appearance preference.",
+      "**Do** preserve Greek text support, tabular amounts and qualifications beside financial figures.",
+      "**Do** keep ruled record structure, explicit destination labels and visible keyboard focus.",
+      "**Do** preserve horizontal chart and table access on narrow screens.",
+      "**Do** respect reduced motion for press, arrow and chart feedback."
+    ],
+    "donts": [
+      "**Don't** replace textual status, navigation or chart labels with color alone.",
+      "**Don't** introduce decorative shadows into the flat shared workspace system.",
+      "**Don't** shrink dense evidence to avoid the established scroll regions."
+    ]
+  }
+}

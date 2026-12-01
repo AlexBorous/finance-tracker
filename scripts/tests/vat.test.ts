@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { euroInput,vatScenario } from '../../lib/vat';
+const base={output:836520,input:184838,openingCredit:0,payments:0,purchaseGross:0,purchaseVatRate:24,eligiblePercent:0};
+assert.equal(vatScenario(base).ledgerPosition,651682);
+assert.equal(vatScenario({...base,payments:600000,openingCredit:20000}).reconciledPosition,31682);
+const purchase=vatScenario({...base,purchaseGross:100000,eligiblePercent:100});
+assert.equal(purchase.purchaseVat,19355);
+assert.equal(purchase.deductiblePurchaseVat,19355);
+assert.equal(purchase.cashAfterVatReduction,80645);
+assert.equal(vatScenario({...base,purchaseGross:100000,eligiblePercent:0}).cashAfterVatReduction,100000);
+assert.equal(vatScenario({...base,purchaseGross:100000,eligiblePercent:50}).deductiblePurchaseVat,9678);
+assert.equal(vatScenario({...base,purchaseGross:100000,purchaseVatRate:0,eligiblePercent:100}).purchaseVat,0);
+assert.equal(vatScenario({...base,input:900000,purchaseGross:100000,eligiblePercent:100}).immediateReduction,0);
+assert.equal(vatScenario({...base,payments:650000,purchaseGross:100000,eligiblePercent:100}).immediateReduction,1682);
+assert.equal(vatScenario({...base,input:-1000}).ledgerPosition,837520);
+assert.equal(euroInput('12,34'),1234);assert.equal(euroInput('12.34'),1234);assert.equal(euroInput('-10'),-1000);
+for(const value of ['','abc','1.234,56','Infinity','1e3','12.345']) assert.equal(euroInput(value),null);
+console.log('VAT worksheet: exact ledger figure, credits, payments, gross VAT, eligibility and cash impact: ok');

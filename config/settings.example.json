@@ -1,0 +1,12 @@
+{
+  "owner": {
+    "name": "Your full name",
+    "afm": "000000000",
+    "doy": "ΔΟΥ ...",
+    "profession": "Developer / consultant",
+    "address": "Street, postcode, city",
+    "iban_for_invoices": "GR00 0000 0000 0000 0000 0000 000"
+  },
+  "vat_period": "quarterly",
+  "invoice_series": "Α"
+}

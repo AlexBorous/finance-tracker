@@ -1,0 +1,6 @@
+[
+  { "id": "eurobank-personal", "name": "Eurobank personal", "institution": "eurobank", "scope": "personal", "currency": "EUR" },
+  { "id": "eurobank-business", "name": "Eurobank business", "institution": "eurobank", "scope": "business", "currency": "EUR" },
+  { "id": "revolut-personal", "name": "Revolut personal", "institution": "revolut", "scope": "personal", "currency": "EUR" },
+  { "id": "revolut-business", "name": "Revolut business", "institution": "revolut-business", "scope": "business", "currency": "EUR" }
+]

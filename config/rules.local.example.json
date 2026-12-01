@@ -1,0 +1,4 @@
+[
+  { "id": "client-a-payment", "match": "CLIENT A", "category": "client_income", "direction": "in" },
+  { "id": "my-coworking", "match": "my coworking space", "category": "office", "direction": "out" }
+]

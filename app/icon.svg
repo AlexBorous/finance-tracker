@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Ledger green tile with the overview's bars: in (tall), out (stacked), and the invoice dot. -->
+  <rect width="32" height="32" rx="7" fill="#1f5f4a"/>
+  <rect x="7" y="11" width="6" height="15" rx="1.6" fill="#f6f5f1"/>
+  <rect x="15.5" y="17" width="6" height="9" rx="1.6" fill="#e3a94f"/>
+  <rect x="15.5" y="14" width="6" height="2" rx="1" fill="#f6f5f1" opacity=".55"/>
+  <circle cx="23.5" cy="8.5" r="2.6" fill="none" stroke="#f6f5f1" stroke-width="1.8"/>
+</svg>

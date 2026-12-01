@@ -1,0 +1,9 @@
+{
+  "accountId": "00000000000000000000000000000000",
+  "workerName": "private-finance",
+  "bucketName": "private-finance-files",
+  "origin": "https://private-finance.your-subdomain.workers.dev",
+  "accessIssuer": "https://your-team.cloudflareaccess.com",
+  "accessAudience": "0000000000000000000000000000000000000000000000000000000000000000",
+  "ownerEmail": "you@example.com"
+}

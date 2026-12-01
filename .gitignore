@@ -1,0 +1,24 @@
+node_modules/
+.DS_Store
+.next/
+.next-check/
+next-env.d.ts
+# Your financial data and secrets never go into git
+data/
+.env*
+!.env.example
+# Personal config, keys and deploy settings. Only the *.example.json templates are shared.
+config/*
+!config/*.example.json
+tsconfig.tsbuildinfo
+# Android build outputs and machine-specific paths
+android/.gradle/
+android/.kotlin/
+android/**/build/
+android/local.properties
+
+# Cloudflare builds, local cloud storage and secrets
+/dist/
+/.cloudflare/
+/.vinext/
+.dev.vars*

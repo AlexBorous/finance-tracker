@@ -1,0 +1,30 @@
+[
+  {
+    "id": "client-a",
+    "name": "Client A Μονοπρόσωπη ΙΚΕ",
+    "afm": "000000000",
+    "doy": "ΔΟΥ Αθηνών",
+    "address": "Οδός 1, 10000 Αθήνα",
+    "email": "billing@client-a.example",
+    "line_description": "Παροχή υπηρεσιών ανάπτυξης λογισμικού",
+    "monthly_net": 2000,
+    "vat_rate": 0.24,
+    "withholding_rate": 0.20,
+    "issue_day": 28,
+    "payment_terms_days": 15
+  },
+  {
+    "id": "client-b",
+    "name": "Client B ΑΕ",
+    "afm": "000000001",
+    "doy": "ΦΑΕ Αθηνών",
+    "address": "Οδός 2, 10000 Αθήνα",
+    "email": "accounts@client-b.example",
+    "line_description": "Παροχή συμβουλευτικών υπηρεσιών",
+    "monthly_net": 1500,
+    "vat_rate": 0.24,
+    "withholding_rate": 0.20,
+    "issue_day": 28,
+    "payment_terms_days": 30
+  }
+]
