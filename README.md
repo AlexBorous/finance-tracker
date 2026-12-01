@@ -1,26 +1,35 @@
-# Finance tracker
+# 💶 Finance tracker
 
-A private tracker for Greek freelancer income, expenses and invoices, covering Eurobank and Revolut personal/business accounts.
+Your own private money HQ for Greek freelancers 🇬🇷: income, expenses, invoices, VAT and tax planning, with Eurobank and Revolut (personal and business) in one place.
 
-**Cloud app:** the URL in your `config/deployment.json`. Sign in with the owner email from that file using the email code. Pages and APIs are protected by Cloudflare Access and server-side JWT validation. Data, secrets and daily sync run on Cloudflare independently of the Mac. See [deployment and operations](docs/cloudflare-deployment.md).
+Everything runs on **your own** Cloudflare account. Your books, bank links and keys never leave it. 🔒
 
-To run your own copy on your own Cloudflare account, follow [Run your own copy](docs/own-copy.md).
+## 🚀 Get started
 
-The local development copy runs at http://127.0.0.1:3456 and stores data in the git-ignored `data/finance.db`. It does not synchronize changes with the cloud database.
+Pick your path:
 
-## Android companion
+| | Path | What you get |
+| --- | --- | --- |
+| ☁️ | **[Run your own cloud copy](docs/own-copy.md)** (recommended) | The full app online, locked to your email, with daily bank sync, myDATA, invoice drafts and the Android app 📱 |
+| 💻 | **Local only** (below) | The app on your Mac at http://127.0.0.1:3456. Great for trying it out or developing |
 
-The Kotlin Multiplatform app provides Summary, Transactions, Alerts and Settings with browser sign-in, revocable device access, Keystore storage and optional background alerts. Install the debug APK, choose **Sign in securely**, approve the phone in the browser, then choose **Open Finance for Android**. See [Android architecture, build and tests](android/README.md).
+Already deployed? Open the `origin` URL from your `config/deployment.json` and sign in with your email code. ✉️ How the cloud setup works under the hood: [deployment and operations](docs/cloudflare-deployment.md).
 
-## First-time setup
+### 💻 Local only
 
-1. Fill in your details. These files are git-ignored:
-   - `config/settings.json`: your name, ΑΦΜ, ΔΟΥ, the IBAN printed on invoices, invoice series
-   - `config/clients.json`: your 2 clients (ΑΦΜ, monthly net fee, issue day, payment terms)
-   - `config/accounts.json`: your accounts (the defaults match Eurobank and Revolut, personal and business)
-   - optional: `config/rules.local.json` for your own categorisation rules (see `rules.local.example.json`)
-2. Run `pnpm db:init` (run it again whenever you edit the config)
-3. Run `pnpm dev`, then open http://127.0.0.1:3456
+1. 📝 Copy the example files in `config/` and fill them in. They're git-ignored, so they stay on your machine:
+   - `settings.json`: your name, ΑΦΜ, ΔΟΥ, the IBAN printed on invoices, invoice series
+   - `clients.json`: your clients (ΑΦΜ, monthly net fee, issue day, payment terms)
+   - `accounts.json`: your accounts (the defaults match Eurobank and Revolut, personal and business)
+   - optional: `rules.local.json` for your own categorisation rules
+2. 🗄️ Run `pnpm db:init` (run it again whenever you edit the config)
+3. ▶️ Run `pnpm dev`, then open http://127.0.0.1:3456
+
+The local copy keeps its data in the git-ignored `data/finance.db`. It doesn't sync with a cloud copy.
+
+## 📱 Android companion
+
+Summary, Transactions, Plan, Alerts and Settings in your pocket, with browser sign-in, revocable device access and optional alerts. Install the APK from your app's **Android app** page, tap **Sign in securely**, approve the phone in the browser, and you're in. Details: [Android architecture, build and tests](android/README.md).
 
 ## Monthly routine (~10 minutes)
 
