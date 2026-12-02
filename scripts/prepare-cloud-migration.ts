@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
+import { readConfig, readLocalRules } from '../lib/config-store';
 
 const directory = path.resolve('data/cloud-migration');
 fs.mkdirSync(directory,{recursive:true,mode:0o700});
@@ -18,10 +19,10 @@ const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AN
   return {name,columns,rows:rows.map(row => columns.map(column => row[column]))};
 });
 db.close();
-const config = Object.fromEntries(['settings','accounts','clients','rules.local'].map(name => {
-  const file = `config/${name}.json`;
-  return [name,fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,'utf8')) : name === 'rules.local' ? [] : JSON.parse(fs.readFileSync(`config/${name}.example.json`,'utf8'))];
-}));
+const config = {
+  ...Object.fromEntries(['settings','accounts','clients'].map(name => [name,readConfig(name)])),
+  'rules.local': readLocalRules(),
+};
 try { process.loadEnvFile('.env.local'); } catch { /* integrations optional */ }
 const secrets: Record<string,string> = {MIGRATION_TOKEN:crypto.randomBytes(32).toString('hex')};
 for (const name of ['MYDATA_USER_ID','MYDATA_SUBSCRIPTION_KEY','MYDATA_ENV','ENABLEBANKING_APP_ID','ENABLEBANKING_REDIRECT_URL']) {

@@ -93,6 +93,8 @@ async function fetchAll(endpoint: "RequestDocs" | "RequestTransmittedDocs", from
         "aade-user-id": process.env.MYDATA_USER_ID!,
         "Ocp-Apim-Subscription-Key": process.env.MYDATA_SUBSCRIPTION_KEY!,
       },
+      // A stalled AADE API must fail the sync, not hang it.
+      signal: AbortSignal.timeout(30_000),
     });
     const body = await res.text();
     if (!res.ok) throw new Error(`myDATA ${endpoint} ${res.status}: ${body.slice(0, 300)}`);

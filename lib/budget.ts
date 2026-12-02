@@ -57,19 +57,21 @@ export function budgetStatus(month: string, fraction: number) {
   const budgets = getBudgets();
   const spentIn = db.prepare(`
     SELECT -COALESCE(SUM(amount_cents),0) s FROM transactions
-    WHERE category = ? AND scope = 'personal' AND substr(date,1,7) BETWEEN ? AND ?
+    WHERE category = ? AND scope = 'personal' AND date >= ? AND date < ?
   `);
+  // Plain date ranges, not substr(date, …), so SQLite can use the (category, date) index.
+  const nextMonthStart = `${addMonths(month, 1)}-01`;
   const rows: BudgetRow[] = budgets.map((b) => {
     const n = Math.max(1, b.every_months);
-    const spent = Math.max(0, (spentIn.get(b.category, addMonths(month, -(n - 1)), month) as { s: number }).s);
+    const spent = Math.max(0, (spentIn.get(b.category, `${addMonths(month, -(n - 1))}-01`, nextMonthStart) as { s: number }).s);
     const cap = b.monthly_cents * n;
     return { category: b.category, label: CATEGORY_BY_ID.get(b.category)?.label ?? b.category, cap, spent, pace: Math.round(b.monthly_cents * (n - 1 + fraction)), window: n };
   });
   const budgeted = budgets.map((b) => b.category);
   const other = Math.max(0, (db.prepare(`
     SELECT -COALESCE(SUM(amount_cents),0) s FROM transactions
-    WHERE substr(date,1,7) = ? AND amount_cents < 0 AND (scope = 'unknown' OR (scope = 'personal' AND category NOT IN (${budgeted.map(() => "?").join(",") || "''"})))
-  `).get(month, ...budgeted) as { s: number }).s);
+    WHERE date >= ? AND date < ? AND amount_cents < 0 AND (scope = 'unknown' OR (scope = 'personal' AND category NOT IN (${budgeted.map(() => "?").join(",") || "''"})))
+  `).get(`${month}-01`, nextMonthStart, ...budgeted) as { s: number }).s);
 
   // Headline: this month's share. Monthly categories count as spent this month; lump categories
   // (rent for 6 months) count their window spending divided by the window, so one payment is spread out.
@@ -93,7 +95,7 @@ export function monthlyPlan(currentMonth: string) {
   const startM = first ? addMonths(first.slice(0, 7), first.slice(8, 10) === "01" ? 0 : 1) : currentMonth;
   const months = Math.max(0, (Number(currentMonth.slice(0, 4)) - Number(startM.slice(0, 4))) * 12 + Number(currentMonth.slice(5)) - Number(startM.slice(5)));
   const taxes = months
-    ? Math.round((db.prepare(`SELECT -COALESCE(SUM(amount_cents),0) s FROM transactions WHERE category IN ('tax_payment','efka') AND substr(date,1,7) >= ? AND substr(date,1,7) < ?`).get(startM, currentMonth) as { s: number }).s / months)
+    ? Math.round((db.prepare(`SELECT -COALESCE(SUM(amount_cents),0) s FROM transactions WHERE category IN ('tax_payment','efka') AND date >= ? AND date < ?`).get(`${startM}-01`, `${currentMonth}-01`) as { s: number }).s / months)
     : 0;
   const budget = getBudgets().reduce((s, b) => s + b.monthly_cents, 0);
   const income = Math.round(inc / 6);

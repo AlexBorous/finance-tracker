@@ -29,7 +29,9 @@ async function main() {
   server.stderr.on('data',(chunk)=>{output+=chunk.toString();});
   const base='http://127.0.0.1:3468';
   const html=async(url:string,status:number|number[]=200)=>{
-    const result=await fetch(base+url); assert.ok((Array.isArray(status)?status:[status]).includes(result.status),`${url}: status ${result.status}; ${output}`); return result.text();
+    const result=await fetch(base+url); assert.ok((Array.isArray(status)?status:[status]).includes(result.status),`${url}: status ${result.status}; ${output}`);
+    // A render error still answers 200 with the error page, so check the body too.
+    const body=await result.text(); assert.ok(!body.includes('This page could not load'),`${url}: render error; ${output}`); return body;
   };
   try {
     for(let i=0;i<60;i++){

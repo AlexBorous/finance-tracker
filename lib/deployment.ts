@@ -28,7 +28,12 @@ const FILE = "config/deployment.json";
 export function getDeployment(): Deployment {
   const file = path.resolve(FILE);
   if (!fs.existsSync(file)) throw new Error(`${FILE} is missing. Copy config/deployment.example.json and fill it in.`);
-  const value = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<Deployment>;
+  let value: Partial<Deployment>;
+  try {
+    value = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`${FILE} is not valid JSON: ${(error as Error).message}`);
+  }
   const checks: [keyof Deployment, RegExp][] = [
     ["accountId", /^[0-9a-f]{32}$/],
     ["workerName", /^[a-z0-9-]{1,63}$/],

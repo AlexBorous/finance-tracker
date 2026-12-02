@@ -27,17 +27,17 @@ export function monthsOfYear(year: string): MonthRow[] {
       SUM(CASE WHEN scope IN ('personal','unknown') AND amount_cents > 0 THEN amount_cents ELSE 0 END) persIn,
       -SUM(CASE WHEN category IN ('tax_payment','efka') THEN amount_cents ELSE 0 END) taxes,
       COUNT(*) txCount
-    FROM transactions WHERE substr(date,1,4) = ? GROUP BY 1
-  `).all(year) as Omit<MonthRow, "invoicedNet">[];
+    FROM transactions WHERE date BETWEEN ? AND ? GROUP BY 1
+  `).all(`${year}-01-01`, `${year}-12-31`) as Omit<MonthRow, "invoicedNet">[];
   const inv = db.prepare(`
     SELECT substr(issue_date,1,7) month, SUM(net_cents) net FROM invoices
-    WHERE status IN ('issued','paid') AND substr(issue_date,1,4) = ? GROUP BY 1
-  `).all(year) as { month: string; net: number }[];
+    WHERE status IN ('issued','paid') AND issue_date BETWEEN ? AND ? GROUP BY 1
+  `).all(`${year}-01-01`, `${year}-12-31`) as { month: string; net: number }[];
   // Invoices you issued in timologio that the tracker doesn't know about yet still count.
   const extra = db.prepare(`
     SELECT substr(issue_date,1,7) month, SUM(CASE WHEN inv_type LIKE '5.%' THEN -net_cents ELSE net_cents END) net FROM mydata_docs
-    WHERE direction='transmitted' AND cancelled = 0 AND invoice_id IS NULL AND substr(issue_date,1,4) = ? GROUP BY 1
-  `).all(year) as { month: string; net: number }[];
+    WHERE direction='transmitted' AND cancelled = 0 AND invoice_id IS NULL AND issue_date BETWEEN ? AND ? GROUP BY 1
+  `).all(`${year}-01-01`, `${year}-12-31`) as { month: string; net: number }[];
   return Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, "0")}`;
     const r = rows.find((x) => x.month === month);
@@ -61,7 +61,7 @@ export function spendingByCategory(from: string, to: string): CategoryTotal[] {
 
 /** First and last day we hold bank data for. */
 export function coverage(): { first: string | null; last: string | null } {
-  return getDb().prepare("SELECT MIN(date) first, MAX(date) last FROM transactions").get() as { first: string | null; last: string | null };
+  return getDb().prepare("SELECT (SELECT MIN(date) FROM transactions) first, (SELECT MAX(date) FROM transactions) last").get() as { first: string | null; last: string | null };
 }
 
 /** VAT for one period: charged on your invoices (by issue date) minus input VAT on vendor invoices from myDATA. */

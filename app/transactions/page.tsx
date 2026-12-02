@@ -46,8 +46,8 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
   if (sp.focus && /^\d+$/.test(sp.focus)) { where.push("t.id = ?"); params.push(Number(sp.focus)); }
   if (review) where.push("t.needs_review = 1");
   if (sp.account) { where.push("t.account_id = ?"); params.push(sp.account); }
-  if (sp.m) { where.push("substr(t.date,1,7) = ?"); params.push(sp.m); }
-  if (sp.y) { where.push("substr(t.date,1,4) = ?"); params.push(sp.y); }
+  if (sp.m && /^\d{4}-\d{2}$/.test(sp.m)) { where.push("t.date BETWEEN ? AND ?"); params.push(`${sp.m}-01`, `${sp.m}-31`); }
+  if (sp.y && /^\d{4}$/.test(sp.y)) { where.push("t.date BETWEEN ? AND ?"); params.push(`${sp.y}-01-01`, `${sp.y}-12-31`); }
   if (sp.scope) { where.push("t.scope = ?"); params.push(sp.scope); }
   if (sp.category) { where.push(sp.category === "uncategorised" ? "t.category IS NULL" : "t.category = ?"); if (sp.category !== "uncategorised") params.push(sp.category); }
   if (sp.q) { where.push("(t.description LIKE ? OR COALESCE(t.note,'') LIKE ? OR printf('%.2f', abs(t.amount_cents)/100.0) LIKE ?)"); params.push(`%${sp.q}%`, `%${sp.q}%`, `%${sp.q.replace(",", ".")}%`); }

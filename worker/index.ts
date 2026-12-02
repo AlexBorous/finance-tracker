@@ -348,7 +348,8 @@ export class FinanceWorkspace extends DurableObject<Env> {
         ) {
           try {
             await this.backup();
-          } catch {
+          } catch (error) {
+            logFailure("backup", error);
             backupFailed = true;
           }
         }
@@ -378,7 +379,8 @@ export class FinanceWorkspace extends DurableObject<Env> {
                 )
                 .get(),
             );
-          } catch {
+          } catch (error) {
+            logFailure("bank-sync", error);
             failed = true;
           }
         }
@@ -390,7 +392,8 @@ export class FinanceWorkspace extends DurableObject<Env> {
                 "INSERT INTO mydata_sync(id,last_at,last_error) VALUES (1,datetime('now'),NULL) ON CONFLICT(id) DO UPDATE SET last_at=excluded.last_at,last_error=NULL",
               )
               .run();
-          } catch {
+          } catch (error) {
+            logFailure("mydata-sync", error);
             failed = true;
             this.db
               .prepare(
@@ -415,6 +418,11 @@ export class FinanceWorkspace extends DurableObject<Env> {
       },
     );
   }
+}
+
+/** Scheduled steps keep going after a failure; the cause goes to the Worker logs. */
+function logFailure(step: string, error: unknown) {
+  console.error(JSON.stringify({ event: "nightly.failed", step, message: error instanceof Error ? error.message : String(error) }));
 }
 
 export default {

@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 CREATE INDEX IF NOT EXISTS idx_tx_date ON transactions(date);
 CREATE INDEX IF NOT EXISTS idx_tx_review ON transactions(needs_review);
+-- Budgets and tax totals filter by category over a date range.
+CREATE INDEX IF NOT EXISTS idx_tx_category_date ON transactions(category, date);
 
 CREATE TABLE IF NOT EXISTS clients (
   id                 TEXT PRIMARY KEY,

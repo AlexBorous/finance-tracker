@@ -78,7 +78,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const daysIn = Number(mTo.slice(8, 10));
   const dayOfMonth = isCurrent ? Number(now.date.slice(8, 10)) : daysIn;
   const budget = budgetStatus(month, isCurrent ? dayOfMonth / daysIn : 1);
-  const toReview = n(`SELECT COUNT(*) s FROM transactions WHERE needs_review = 1 AND substr(date,1,7) = ?`, month);
+  const toReview = n(`SELECT COUNT(*) s FROM transactions WHERE needs_review = 1 AND date BETWEEN ? AND ?`, mFrom, mTo);
   const reviewAll = n(`SELECT COUNT(*) s FROM transactions WHERE needs_review = 1`);
   const aade = myDataReceived(mFrom, mTo);
   const vatM = vatFor(mFrom, mTo);

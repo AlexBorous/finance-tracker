@@ -42,7 +42,7 @@ export default async function Aade({ searchParams }: { searchParams: Promise<{ m
         const m = `${year}-${String(i + 1).padStart(2, "0")}`;
         const r = myDataReceived(`${m}-01`, monthEnd(m));
         const v = vatFor(`${m}-01`, monthEnd(m));
-        const iss = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN inv_type LIKE '5.%' THEN -net_cents ELSE net_cents END),0) net, COALESCE(SUM(CASE WHEN inv_type LIKE '5.%' THEN -withheld_cents ELSE withheld_cents END),0) wh FROM mydata_docs WHERE direction='transmitted' AND cancelled=0 AND substr(issue_date,1,7)=?`).get(m) as { n: number; net: number; wh: number };
+        const iss = db.prepare(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN inv_type LIKE '5.%' THEN -net_cents ELSE net_cents END),0) net, COALESCE(SUM(CASE WHEN inv_type LIKE '5.%' THEN -withheld_cents ELSE withheld_cents END),0) wh FROM mydata_docs WHERE direction='transmitted' AND cancelled=0 AND issue_date BETWEEN ? AND ?`).get(`${m}-01`, monthEnd(m)) as { n: number; net: number; wh: number };
         return { m, r, v, iss };
       }).filter((x) => x.m <= thisMonth)
     : [];

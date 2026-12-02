@@ -35,7 +35,7 @@ export function taxForecast(year:number){
  const receiptIncomeBasis=Math.max(inputs.profit??projectedProfit,inputs.minimum)+(inputs.soleBusiness?0:inputs.salaryTaxable??0);
  const personalCategories=['groceries','dining','transport','utilities','health','shopping','entertainment'];
  const candidates=(db.prepare(`SELECT COALESCE(-SUM(amount_cents),0) n FROM transactions WHERE date BETWEEN ? AND ? AND scope='personal' AND currency='EUR' AND category IN (${personalCategories.map(()=>'?').join(',')})`).get(from,to,...personalCategories) as {n:number}).n;
- const personalCoverage=db.prepare(`SELECT MIN(date) first,MAX(date) last FROM transactions WHERE date BETWEEN ? AND ?`).get(from,to) as {first:string|null;last:string|null};
+ const personalCoverage=db.prepare(`SELECT (SELECT MIN(date) FROM transactions WHERE date BETWEEN ? AND ?) first,(SELECT MAX(date) FROM transactions WHERE date BETWEEN ? AND ?) last`).get(from,to,from,to) as {first:string|null;last:string|null};
  const businessCash=(db.prepare(`SELECT COALESCE(-SUM(amount_cents),0) n FROM transactions WHERE date BETWEEN ? AND ? AND scope='business' AND currency='EUR' AND category IN (${expenseIds.map(()=>'?').join(',')})`).get(from,to,...expenseIds) as {n:number}).n;
  const suggestedReceiptsTarget=Math.min(2000000,Math.round(receiptIncomeBasis*.3));
  return {year,inputs,revenue,purchases,efka,recordedProfit,projectedNet,projectedOutput,projectedProfit,estimatedAnnualWithholding,incomeWithExpectedWithholding,candidates,personalCoverage,businessCash,suggestedReceiptsTarget,withheld,receiptCharge,receiptsKnown:Boolean(plan),vat,income,vatRemaining,total:income&&vatRemaining!==null&&plan?income.additional+Math.max(0,vatRemaining)+receiptCharge:null};

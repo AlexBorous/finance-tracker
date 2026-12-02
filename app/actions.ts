@@ -288,24 +288,50 @@ export async function updateTaxPlan(form: FormData) {
   redirect(`/aade?y=${year}&ok=Year-end+plan+saved#year-end`);
 }
 
-export async function saveForecast(form:FormData){
- const {savePreference}=await import('@/lib/preferences');
- const {FORECAST_DEFAULTS}=await import('@/lib/forecast');
- const {euroInput}=await import('@/lib/vat');
- const year=Number(str(form,'year'));if(!Number.isInteger(year)||year<2020||year>2100)throw new Error('Invalid year');
- const money=(key:string,optional=false)=>{const raw=str(form,key);if(optional&&!raw)return null;const v=euroInput(raw);if(v===null||v<0)throw new Error('Enter non-negative euro amounts, up to two decimals.');return v;};
- const age=Number(str(form,'age')),children=Number(str(form,'children')),advanceRate=Number(str(form,'advanceRate')),revenueVatRate=Number(str(form,'revenueVatRate'));
- if(![0,6,13,24].includes(revenueVatRate))throw new Error('Check revenue VAT rate');
- if(!Number.isInteger(age)||age<18||age>110||!Number.isInteger(children)||children<0||children>20||!Number.isFinite(advanceRate)||advanceRate<0||advanceRate>100)throw new Error('Check age, children and advance percentage');
- savePreference(`forecast:${year}`,{...FORECAST_DEFAULTS,age,children,soleBusiness:str(form,'soleBusiness')==='1',profit:money('profit',true),minimum:money('minimum'),withheld:money('withheld',true),previousAdvance:money('previousAdvance'),advanceRate,firstYear:str(form,'firstYear')==='1',incomePaid:money('incomePaid'),vatPaid:money('vatPaid',true),openingCredit:money('openingCredit'),confirmedInput:money('confirmedInput',true),source:str(form,'source').slice(0,500),projectedGross:money('projectedGross',true),revenueVatRate,additionalCosts:money('additionalCosts'),salaryTaxable:money('salaryTaxable',true),salaryWithheld:money('salaryWithheld',true),salarySource:str(form,'salarySource').slice(0,500)});
- revalidatePath('/','layout');redirect(`/aade?y=${year}#tax-forecast`);
+/** Form input a person can fix: shown on the page instead of the generic error screen. */
+class InputError extends Error {}
+
+export async function saveForecast(form: FormData) {
+  const { savePreference } = await import("@/lib/preferences");
+  const { FORECAST_DEFAULTS } = await import("@/lib/forecast");
+  const { euroInput } = await import("@/lib/vat");
+  const rawYear = str(form, "year");
+  const year = Number(rawYear);
+  try {
+    if (!Number.isInteger(year) || year < 2020 || year > 2100) throw new InputError("Choose a year between 2020 and 2100.");
+    const money = (key: string, optional = false) => {
+      const raw = str(form, key);
+      if (optional && !raw) return null;
+      const v = euroInput(raw);
+      if (v === null || v < 0) throw new InputError("Enter non-negative euro amounts, up to two decimals.");
+      return v;
+    };
+    const age = Number(str(form, "age")), children = Number(str(form, "children")), advanceRate = Number(str(form, "advanceRate")), revenueVatRate = Number(str(form, "revenueVatRate"));
+    if (![0, 6, 13, 24].includes(revenueVatRate)) throw new InputError("Choose a revenue VAT rate of 0, 6, 13 or 24%.");
+    if (!Number.isInteger(age) || age < 18 || age > 110 || !Number.isInteger(children) || children < 0 || children > 20 || !Number.isFinite(advanceRate) || advanceRate < 0 || advanceRate > 100)
+      throw new InputError("Check age (18 to 110), children (0 to 20) and the advance percentage (0 to 100).");
+    savePreference(`forecast:${year}`,{...FORECAST_DEFAULTS,age,children,soleBusiness:str(form,'soleBusiness')==='1',profit:money('profit',true),minimum:money('minimum'),withheld:money('withheld',true),previousAdvance:money('previousAdvance'),advanceRate,firstYear:str(form,'firstYear')==='1',incomePaid:money('incomePaid'),vatPaid:money('vatPaid',true),openingCredit:money('openingCredit'),confirmedInput:money('confirmedInput',true),source:str(form,'source').slice(0,500),projectedGross:money('projectedGross',true),revenueVatRate,additionalCosts:money('additionalCosts'),salaryTaxable:money('salaryTaxable',true),salaryWithheld:money('salaryWithheld',true),salarySource:str(form,'salarySource').slice(0,500)});
+  } catch (error) {
+    if (!(error instanceof InputError)) throw error;
+    const query = new URLSearchParams({ error: error.message });
+    if (/^\d{4}$/.test(rawYear)) query.set("y", rawYear);
+    redirect(`/aade?${query}#tax-forecast`);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/aade?y=${year}#tax-forecast`);
 }
 
-export async function saveAlertPreferences(form:FormData){
- const {savePreference}=await import('@/lib/preferences');const {euroInput}=await import('@/lib/vat');
- const largeCents=euroInput(str(form,'largeAmount'));const quietStart=Number(str(form,'quietStart')),quietEnd=Number(str(form,'quietEnd'));
- if(largeCents===null||largeCents<100||!Number.isInteger(quietStart)||quietStart<0||quietStart>23||!Number.isInteger(quietEnd)||quietEnd<0||quietEnd>23)throw new Error('Check alert thresholds and quiet hours');
- savePreference('alert-preferences',{budget:str(form,'budget')==='1',large:str(form,'large')==='1',invoices:str(form,'invoices')==='1',receipts:str(form,'receipts')==='1',banks:str(form,'banks')==='1',largeCents,quietStart,quietEnd});revalidatePath('/','layout');redirect('/alerts?saved=1');
+export async function saveAlertPreferences(form: FormData) {
+  const { savePreference } = await import("@/lib/preferences");
+  const { euroInput } = await import("@/lib/vat");
+  const largeCents = euroInput(str(form, "largeAmount"));
+  const quietStart = Number(str(form, "quietStart")), quietEnd = Number(str(form, "quietEnd"));
+  const hour = (h: number) => Number.isInteger(h) && h >= 0 && h <= 23;
+  if (largeCents === null || largeCents < 100) redirect("/alerts?error=" + encodeURIComponent("Set the large payment threshold to at least €1.00."));
+  if (!hour(quietStart) || !hour(quietEnd)) redirect("/alerts?error=" + encodeURIComponent("Quiet hours must be whole hours from 0 to 23."));
+  savePreference("alert-preferences", { budget: str(form, "budget") === "1", large: str(form, "large") === "1", invoices: str(form, "invoices") === "1", receipts: str(form, "receipts") === "1", banks: str(form, "banks") === "1", largeCents, quietStart, quietEnd });
+  revalidatePath("/", "layout");
+  redirect("/alerts?saved=1");
 }
 export async function dismissAlert(form:FormData){const key=str(form,'key');const {getAlerts}=await import('@/lib/alerts');if(getAlerts().some(a=>a.key===key))getDb().prepare('INSERT OR IGNORE INTO alert_dismissals(alert_key) VALUES (?)').run(key);revalidatePath('/','layout');}
 

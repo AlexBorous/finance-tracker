@@ -60,6 +60,8 @@ export class EnableBanking {
         "Content-Type": "application/json",
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      // A stalled bank API must fail the sync, not hang it.
+      signal: AbortSignal.timeout(30_000),
     });
     const text = await res.text();
     const json = text ? safeJson(text) : null;

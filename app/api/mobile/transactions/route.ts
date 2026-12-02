@@ -1,7 +1,7 @@
 import { authenticateMobile } from '@/lib/mobile';
 import { getDb } from '@/lib/db';
 import { athensDate } from '@/lib/tax-plan';
-import {mobileDescriptionExpression,normaliseMobileSearch} from '@/lib/mobile-search';
+import {foldText,matchesText,placeholders} from '@/lib/search-text';
 export const dynamic='force-dynamic';
 interface Row {id:number;date:string;description:string;amount_cents:number;currency:string;scope:string;category:string|null;account_name:string}
 export function GET(request: Request) {
@@ -21,9 +21,16 @@ export function GET(request: Request) {
   }
   const clauses=["t.date<=?", "t.currency='EUR'"],values: (string|number)[]=[athensDate()];
   if (scope) {clauses.push('t.scope=?');values.push(scope);}
-  if (search) {clauses.push(`${mobileDescriptionExpression()} LIKE ? ESCAPE '\\'`);values.push(`%${normaliseMobileSearch(search).replace(/[\\%_]/g,'\\$&')}%`);}
   if (after) {clauses.push('(t.date<? OR (t.date=? AND t.id<?))');values.push(after.date,after.date,after.id);}
-  const rows=getDb().prepare(`SELECT t.id,t.date,t.description,t.amount_cents,t.currency,t.scope,t.category,t.note,t.revision,t.needs_review,(SELECT COUNT(*) FROM receipts r WHERE r.transaction_id=t.id) AS receipt_count,a.name AS account_name FROM transactions t JOIN accounts a ON a.id=t.account_id WHERE ${clauses.join(' AND ')} ORDER BY t.date DESC,t.id DESC LIMIT ?`).all(...values,limit+1) as Row[];
+  const db=getDb();
+  if (search) {
+    // Match descriptions in JavaScript (Greek accents and case), then load only one page of rows.
+    const q=foldText(search),ids:number[]=[];
+    for (const row of db.prepare(`SELECT t.id,t.description FROM transactions t WHERE ${clauses.join(' AND ')} ORDER BY t.date DESC,t.id DESC`).all(...values) as {id:number;description:string}[])
+      if (matchesText(q,row.description) && ids.push(row.id)>limit) break;
+    clauses.splice(0,clauses.length,`t.id IN (${placeholders(ids.length)})`);values.splice(0,values.length,...ids);
+  }
+  const rows=db.prepare(`SELECT t.id,t.date,t.description,t.amount_cents,t.currency,t.scope,t.category,t.note,t.revision,t.needs_review,(SELECT COUNT(*) FROM receipts r WHERE r.transaction_id=t.id) AS receipt_count,a.name AS account_name FROM transactions t JOIN accounts a ON a.id=t.account_id WHERE ${clauses.join(' AND ')} ORDER BY t.date DESC,t.id DESC LIMIT ?`).all(...values,limit+1) as Row[];
   const transactions=rows.slice(0,limit),last=transactions.at(-1);
   const nextCursor=rows.length>limit && last ? Buffer.from(JSON.stringify({date:last.date,id:last.id})).toString('base64url') : null;
   return Response.json({version:1,transactions,nextCursor},{headers:{'Cache-Control':'private, no-store'}});

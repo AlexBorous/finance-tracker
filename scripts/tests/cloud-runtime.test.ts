@@ -66,11 +66,13 @@ try {
   }
   const migrated = await stub.fetch('https://finance.test/__migration', {method:'POST',body:JSON.stringify(fixture)});
   assert.equal(migrated.status,200,await migrated.text());
-  for (const route of ['/','/transactions','/invoices','/audit','/budget','/aade','/alerts','/connect','/search','/import','/mobile','/planning','/receipts','/recovery','/settings']) {
+  for (const route of ['/','/transactions','/invoices','/audit','/budget','/aade','/alerts','/connect','/search','/search?q=cafe','/import','/mobile','/planning','/receipts','/recovery','/settings']) {
     const response = await stub.fetch(`https://finance.test${route}`);
     const body = await response.text();
     assert.equal(response.status,200,`${route}: render failed`);
     assert.ok(!body.includes('Finance database accessed outside'),route);
+    // A render error still answers 200 with the error page, so check the body too.
+    assert.ok(!body.includes('This page could not load'),`${route}: render error`);
     if(route==='/connect'){
       assert.ok(!body.includes('Illegal invocation'),'Bank client must call fetch with the correct receiver in workerd.');
       assert.ok(body.replace(/<!--[\s\S]*?-->/g,'').includes('Eurobank (GR)'),'Bank selection must contain the provider response. '+JSON.stringify({calls:bankCalls,error:body.match(/load the bank list:[\s\S]{0,300}/)?.[0]}));
