@@ -57,7 +57,7 @@ export function editTransaction(input: Record<string, unknown>) {
       askAccountant &&
       !db
         .prepare(
-          "SELECT 1 FROM audit_items WHERE transaction_id=? AND status!='answered'",
+          "SELECT 1 FROM audit_items WHERE transaction_id=? AND status!='answered' AND discarded_at IS NULL",
         )
         .get(id)
     )

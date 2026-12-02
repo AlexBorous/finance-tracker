@@ -87,8 +87,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const today = now.date;
   const dueDrafts = db.prepare(`SELECT i.id, c.name, i.issue_date, i.total_cents FROM invoices i JOIN clients c ON c.id=i.client_id WHERE status='draft' AND issue_date <= date(?, '+5 days') ORDER BY issue_date`).all(today) as { id: number; name: string; issue_date: string; total_cents: number }[];
   const overdue = db.prepare(`SELECT i.id, c.name, i.due_date, i.payable_cents FROM invoices i JOIN clients c ON c.id=i.client_id WHERE status='issued' AND due_date < ? ORDER BY due_date`).all(today) as { id: number; name: string; due_date: string; payable_cents: number }[];
-  const openAudit = n("SELECT COUNT(*) s FROM audit_items WHERE status != 'answered'");
-  const questions = db.prepare("SELECT id, topic, question, status FROM audit_items WHERE status != 'answered' ORDER BY status = 'sent', id LIMIT 3").all() as { id: number; topic: string; question: string; status: string }[];
+  const openAudit = n("SELECT COUNT(*) s FROM audit_items WHERE status != 'answered' AND discarded_at IS NULL");
+  const questions = db.prepare("SELECT id, topic, question, status FROM audit_items WHERE status != 'answered' AND discarded_at IS NULL ORDER BY status = 'sent', id LIMIT 3").all() as { id: number; topic: string; question: string; status: string }[];
   const questionTopic: Record<string, string> = { vat: "VAT", "income-tax": "Income tax", efka: "ΕΦΚΑ", einvoicing: "Invoicing", categorisation: "Categories", other: "Other" };
 
   const [y, mo] = month.split("-").map(Number);

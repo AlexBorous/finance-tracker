@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const db = getDb();
   const review = (db.prepare("SELECT COUNT(*) n FROM transactions WHERE needs_review = 1").get() as { n: number }).n;
-  const audit = (db.prepare("SELECT COUNT(*) n FROM audit_items WHERE status != 'answered'").get() as { n: number }).n;
+  const audit = (db.prepare("SELECT COUNT(*) n FROM audit_items WHERE status != 'answered' AND discarded_at IS NULL").get() as { n: number }).n;
   const drafts = (db.prepare("SELECT COUNT(*) n FROM invoices WHERE status = 'draft'").get() as { n: number }).n;
   return (
     <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>

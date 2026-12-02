@@ -19,6 +19,9 @@ colors:
   rail-ink: "#edf1f7"
   rail-muted: "#aab7c7"
   rail-highlight: "#dce5f1"
+  rail-line: "#435267"
+  rail-control: "#5e718b"
+  rail-count-active: "#c4d4e8"
   highlight: "#dce5f1"
   highlight-muted: "#465e7b"
   highlight-line: "#b5c5d9"
@@ -75,6 +78,27 @@ typography:
   label:
     fontFamily: "Commissioner, sans-serif"
     fontSize: "11px"
+  micro:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "10px"
+  caption:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "12px"
+  small:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "13px"
+  section:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "16px"
+    fontWeight: 550
+  figure-large:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "28px"
+    fontWeight: 500
+  headline-mobile:
+    fontFamily: "Commissioner, sans-serif"
+    fontSize: "30px"
+    fontWeight: 500
   figure:
     fontFamily: "Commissioner, sans-serif"
     fontSize: "24px"
@@ -85,6 +109,7 @@ rounded:
   control: "5px"
   surface: "6px"
   pill: "99px"
+  circle: "50%"
 spacing:
   compact: "8px"
   control: "12px"
@@ -173,6 +198,9 @@ Warnings use `warn` / `warn-soft`, errors use `bad` / `bad-soft`, and positive f
 **Retained secondary font:** Literata, normal and italic, is still loaded for existing long-form verdicts and older utility selectors. It is not the primary type for the replaced workspace system.
 
 ### Hierarchy
+
+Every font size in the stylesheet is one of 10, 11, 12, 13, 14, 16, 18, 24, 28, 30, 32 or 44px, and every corner is 4, 5, 6px, a 99px pill or a circle. No fluid (clamp) type sizes: product screens are read at a fixed density.
+
 - **Display:** retained 500, 44px/1.08, -0.035em token for older selectors; the current overview uses the compact headline scale.
 - **Headline:** 500, 32px/1.15, -0.03em; page titles, 30px on mobile. The overview title is also 32px, reduced to 30px at 760px.
 - **Title:** 550, 18px, -0.02em; overview section headings. Overview panel headings use 16px, -0.01em.

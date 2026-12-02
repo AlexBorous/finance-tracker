@@ -144,6 +144,21 @@ export async function addAuditItem(form: FormData) {
   revalidatePath("/", "layout");
 }
 
+/** Discard an open question. It leaves every list and the message to copy, and can be restored. */
+export async function discardAuditItem(form: FormData) {
+  const id = Number(str(form, "id"));
+  getDb().prepare("UPDATE audit_items SET discarded_at = datetime('now') WHERE id = ? AND status != 'answered'").run(id);
+  revalidatePath("/", "layout");
+  redirect(`/audit?discarded=${id}#open-questions`);
+}
+
+export async function restoreAuditItem(form: FormData) {
+  const id = Number(str(form, "id"));
+  getDb().prepare("UPDATE audit_items SET discarded_at = NULL WHERE id = ?").run(id);
+  revalidatePath("/", "layout");
+  redirect(`/audit?focus=${id}#question-${id}`);
+}
+
 export async function answerAuditItem(form: FormData) {
   getDb()
     .prepare("UPDATE audit_items SET answer = ?, status = 'answered', answered_at = datetime('now') WHERE id = ?")
@@ -152,7 +167,7 @@ export async function answerAuditItem(form: FormData) {
 }
 
 export async function markAuditSent() {
-  getDb().prepare("UPDATE audit_items SET status = 'sent' WHERE status = 'open'").run();
+  getDb().prepare("UPDATE audit_items SET status = 'sent' WHERE status = 'open' AND discarded_at IS NULL").run();
   revalidatePath("/", "layout");
 }
 

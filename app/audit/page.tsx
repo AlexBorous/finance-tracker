@@ -1,15 +1,18 @@
 import { getDb } from "@/lib/db";
-import { addAuditItem, answerAuditItem, markAuditSent } from "../actions";
+import { addAuditItem, answerAuditItem, discardAuditItem, markAuditSent, restoreAuditItem } from "../actions";
 import { PageHeader, SectionLinks, EmptyState } from "../ui";
 import { CopyButton, SubmitButton } from "../feedback";
 
-interface Item { id: number; created_at: string; topic: string; question: string; context: string | null; status: string; answer: string | null; answered_at: string | null }
+interface Item { id: number; created_at: string; topic: string; question: string; context: string | null; status: string; answer: string | null; answered_at: string | null; discarded_at: string | null }
 const TOPICS = ["einvoicing", "vat", "income-tax", "efka", "categorisation", "other"];
 const TOPIC_LABEL: Record<string, string> = { einvoicing: "Invoicing", vat: "VAT", "income-tax": "Income tax", efka: "ΕΦΚΑ", categorisation: "Categories", other: "Other" };
 
-export default async function Audit({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string; focus?: string }> }) {
+export default async function Audit({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string; focus?: string; discarded?: string }> }) {
   const sp = await searchParams;
-  const items = getDb().prepare("SELECT * FROM audit_items ORDER BY status = 'answered', id").all() as Item[];
+  const all = getDb().prepare("SELECT * FROM audit_items ORDER BY status = 'answered', id").all() as Item[];
+  const items = all.filter((i) => !i.discarded_at);
+  const discarded = all.filter((i) => i.discarded_at).sort((a, b) => b.discarded_at!.localeCompare(a.discarded_at!));
+  const justDiscarded = discarded.find((i) => String(i.id) === sp.discarded);
   const pending = items.filter((i) => i.status !== "answered");
   const query = (sp.q ?? "").trim().slice(0,160);
   const topic = TOPICS.includes(sp.topic ?? "") ? sp.topic : "";
@@ -27,9 +30,12 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
       <button>Find question</button>{(query || topic) && <a href="/audit">Clear filters</a>}
     </form>
     <section id="open-questions"><h2>Open questions <span className="tiny muted">{visiblePending.length}</span></h2>
+      {justDiscarded && <div role="status" className="notice row" style={{ alignItems: "center" }}><span>Question discarded. It&apos;s no longer in your message to copy.</span><span className="spacer" />
+        <form action={restoreAuditItem}><input type="hidden" name="id" value={justDiscarded.id} /><SubmitButton pendingLabel="Restoring…">Undo</SubmitButton></form></div>}
       {visiblePending.length === 0 && <EmptyState title={pending.length ? "No questions match" : "No open questions"} description={pending.length ? "Try a different topic or clear your search." : "Add anything you need clarified. It will appear in your message to copy."} href={pending.length ? "/audit" : "#add-question"} action={pending.length ? "Clear filters" : "Add a question"} />}
       {visiblePending.map((i) => <article className="card question-card accountant-record" id={`question-${i.id}`} key={i.id}>
-        <div className="row"><span className="pill">{TOPIC_LABEL[i.topic] ?? i.topic}</span><span className={`pill ${i.status === "sent" ? "business" : "warn"}`}>{i.status === "sent" ? "Sent · awaiting answer" : "Not sent yet"}</span><span className="spacer" /><time className="tiny muted">{i.created_at.slice(0,10)}</time></div>
+        <div className="row"><span className="pill">{TOPIC_LABEL[i.topic] ?? i.topic}</span><span className={`pill ${i.status === "sent" ? "business" : "warn"}`}>{i.status === "sent" ? "Sent · awaiting answer" : "Not sent yet"}</span><span className="spacer" /><time className="tiny muted">{i.created_at.slice(0,10)}</time>
+          <form action={discardAuditItem} className="discard-form"><input type="hidden" name="id" value={i.id} /><SubmitButton className="ghost discard-btn" pendingLabel="Discarding…">Discard</SubmitButton></form></div>
         <h3>{i.question}</h3>{i.context && <details><summary className="tiny">Supporting context</summary><p className="muted">{i.context}</p></details>}
         <form action={answerAuditItem} className="row answer-form" style={{ marginTop: 12 }}><input type="hidden" name="id" value={i.id} /><textarea name="answer" aria-label={`Answer to question ${i.id}`} placeholder="Record the accountant’s answer" className="grow-input answer-input" rows={3} required /><SubmitButton pendingLabel="Saving answer…">Save answer</SubmitButton></form>
       </article>)}
@@ -48,5 +54,9 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
       <div><SubmitButton className="primary" pendingLabel="Adding question…">Add to accountant queue</SubmitButton></div>
     </form></section>
     <section id="answered-questions"><h2>Saved answers <span className="tiny muted">{answered.length}</span></h2>{answered.length ? answered.map((i) => <details key={i.id} id={`question-${i.id}`} className="task-details" open={Boolean(query || topic || sp.focus === String(i.id))}><summary>{i.question}</summary><p>{i.answer}</p><p className="tiny muted">{TOPIC_LABEL[i.topic] ?? i.topic} · answered {i.answered_at?.slice(0,10)}</p></details>) : <p className="muted">{query || topic ? "No saved answers match these filters." : "Answers you save will appear here."}</p>}</section>
+    {discarded.length > 0 && <details className="task-details" id="discarded-questions"><summary>Discarded questions · {discarded.length}</summary>
+      {discarded.map((i) => <div key={i.id} className="discarded-row"><span><b>{i.question}</b><small>{TOPIC_LABEL[i.topic] ?? i.topic} · discarded {i.discarded_at!.slice(0,10)}</small></span>
+        <form action={restoreAuditItem}><input type="hidden" name="id" value={i.id} /><SubmitButton className="ghost" pendingLabel="Restoring…">Restore</SubmitButton></form></div>)}
+    </details>}
   </>;
 }

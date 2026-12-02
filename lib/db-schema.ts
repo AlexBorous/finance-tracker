@@ -208,6 +208,7 @@ const ADDED_COLUMNS: [table: string, column: string, ddl: string][] = [
   ["clients", "net_schedule", "TEXT"],         // JSON {"YYYY-MM": net €}
   ["clients", "hourly_rate_cents", "INTEGER"],  // billed by the hour: net = hours × rate
   ["invoices", "hours", "REAL"],
+  ["audit_items", "discarded_at", "TEXT"],      // set when you discard a question; it can be restored
   ["invoices", "remarks", "TEXT"],
   ["transactions", "external_ref", "TEXT"],   // provider reference; set on API rows and on CSV rows they matched
 ];

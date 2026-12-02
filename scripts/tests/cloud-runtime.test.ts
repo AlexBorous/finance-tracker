@@ -104,6 +104,17 @@ try {
   const afterSave = await mf.dispatchFetch('https://finance.test/audit',{headers:{'Cf-Access-Jwt-Assertion':jwt}});
   assert.ok((await afterSave.text()).includes('Cloud runtime persistence check'),'Server action must persist the question in durable SQLite.');
   console.log('Cloud server action persists a new accountant question: ok');
+  const auditBefore = await (await mf.dispatchFetch('https://finance.test/audit',{headers:{'Cf-Access-Jwt-Assertion':jwt}})).text();
+  const discardForm = auditBefore.match(/Cloud runtime persistence check[\s\S]*?$/)?.[0] && auditBefore.match(/<form[^>]*class="discard-form"[^>]*>([\s\S]*?)<\/form>/g)?.at(-1);
+  assert.ok(discardForm,'Open questions must offer Discard.');
+  const discard = new RuntimeFormData();
+  for (const input of discardForm!.matchAll(/<input[^>]*>/g)) { const name=input[0].match(/name="([^"]*)"/)?.[1]; if(name) discard.set(name,input[0].match(/value="([^"]*)"/)?.[1]??''); }
+  await (await mf.dispatchFetch('https://finance.test/audit',{method:'POST',headers:{'Cf-Access-Jwt-Assertion':jwt,Origin:'https://finance.test',Host:'finance.test'},body:discard,redirect:'manual'})).text();
+  const auditAfter = await (await mf.dispatchFetch('https://finance.test/audit',{headers:{'Cf-Access-Jwt-Assertion':jwt}})).text();
+  const message = auditAfter.match(/<textarea[^>]*id="accountant-message-text"[^>]*>([\s\S]*?)<\/textarea>/)?.[1] ?? '';
+  assert.ok(!message.includes('Cloud runtime persistence check'),'A discarded question must leave the message to copy.');
+  assert.match(auditAfter,/Discarded questions · (?:<!-- -->)?1/,'A discarded question must be listed for restoring.');
+  console.log('Cloud accountant questions can be discarded and restored: ok');
   const reviewHtml = await (await mf.dispatchFetch('https://finance.test/transactions?review=1',{headers:{'Cf-Access-Jwt-Assertion':jwt}})).text();
   const sortAction = reviewHtml.match(/id="import-sorting"[\s\S]*?<form[^>]*>([\s\S]*?)<\/form>/)?.[1]?.match(/name="(\$ACTION_ID_[^"]+)"/);
   assert.ok(sortAction,'Import sorting form must render.');

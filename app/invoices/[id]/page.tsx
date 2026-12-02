@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getSettings } from "@/lib/config";
 import { formatCents } from "@/lib/money";
-import { periodLabel, type Client, type Invoice } from "@/lib/invoices";
+import { clientShortName, periodLabel, type Client, type Invoice } from "@/lib/invoices";
 import { markInvoiceIssued, reopenAsDraft, updateDraftAmount } from "../../actions";
 import { athensDate } from "@/lib/tax-plan";
 import { PageHeader, SectionLinks } from "../../ui";
@@ -53,7 +53,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   return (
     <>
       <p className="no-print"><Link href="/invoices">← Invoices</Link></p>
-      <PageHeader title={`${c.name} · ${periodLabel(inv.period)}`} description={inv.status === "draft" ? "Check the draft, copy the fields to timologio, then record its MARK." : "Invoice amounts, payment status and the fields recorded for timologio."} />
+      <PageHeader title={`${clientShortName(c.name)} · ${periodLabel(inv.period)}`} description={inv.status === "draft" ? "Check the draft, copy the fields to timologio, then record its MARK." : "Invoice amounts, payment status and the fields recorded for timologio."} />
       <SectionLinks links={inv.status === "draft" ? [{ href: "#check-draft", label: "Check draft" }, { href: "#invoice-fields", label: "Copy invoice fields" }, { href: "#record-mark", label: "Record MARK" }] : [{ href: "#invoice-fields", label: "Invoice fields" }]} />
       <p className="sub">
         Status <b>{inv.status}</b>
@@ -64,13 +64,12 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       {error && <div role="alert" className="notice bad">{error}</div>}
       {issueDatePassed && !error && <div role="alert" className="notice bad">The planned issue date, {elDate(inv.issue_date)}, has passed. <a href="#check-draft">Set the date you&apos;ll issue it</a> before copying the fields.</div>}
 
-      <div className="grid" style={{ marginBottom: 20 }}>
-        <div className="card"><div className="label">Net</div><div className="value">{formatCents(inv.net_cents)}</div></div>
-        <div className="card"><div className="label">VAT {vatPct}%</div><div className="value">{formatCents(inv.vat_cents)}</div></div>
-        <div className="card"><div className="label">Withheld ΠΦΕ</div><div className="value">{formatCents(-inv.withholding_cents)}</div></div>
-        <div className="card"><div className="label">Expected in the bank</div><div className="value in">{formatCents(inv.payable_cents)}</div>
-          <div className="hint">{payment ? <>Received {payment.date}: {formatCents(payment.amount_cents)}</> : "Not received yet"}</div></div>
-      </div>
+      <dl className="strip amount-strip">
+        <div><dt>Net</dt><dd>{formatCents(inv.net_cents)}</dd>{inv.hours ? <span>{inv.hours} hours</span> : null}</div>
+        <div><dt>VAT {vatPct}%</dt><dd>{formatCents(inv.vat_cents)}</dd></div>
+        <div><dt>Withheld ΠΦΕ</dt><dd>{formatCents(-inv.withholding_cents)}</dd></div>
+        <div><dt>Expected in the bank</dt><dd className="in">{formatCents(inv.payable_cents)}</dd><span>{payment ? <>Received {payment.date}: {formatCents(payment.amount_cents)}</> : "Not received yet"}</span></div>
+      </dl>
       {payment?.note && <div className="notice">{payment.note}</div>}
       {inv.status === "issued" && (
         <form action={reopenAsDraft} className="row no-print" style={{ marginBottom: 20 }}>
