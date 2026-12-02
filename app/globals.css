@@ -1052,6 +1052,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .cash-plan .plan-section-head a {font-size:12px; white-space:nowrap}
 .cash-plan .plan-section-note, .cash-plan .plan-caption {font-size:12px; color:var(--muted)}
 .cash-plan .plan-caption {margin:12px 0}
+.cash-plan .plan-pot {max-width:42rem; margin:12px 0 0; font-size:13px; color:var(--muted)}
+.cash-plan .plan-pot p {margin:0 0 6px}
+.cash-plan .plan-pot b {color:var(--ink); font-weight:600}
 .cash-plan .planning-equation {max-width:42rem; margin:0}
 .cash-plan .planning-equation > div {padding:10px 0}
 .cash-plan .planning-equation > div:last-child {border:0; padding-top:16px}

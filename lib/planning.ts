@@ -2,6 +2,7 @@ import { getDb } from "./db";
 import { getPreference, savePreference } from "./preferences";
 import { athensDate } from "./tax-plan";
 import { prettyDescription } from "./merchant";
+import { taxForecast } from "./forecast";
 
 export function validDate(value: unknown): value is string {
   return (
@@ -277,6 +278,16 @@ export function bankFreshness(today = athensDate()) {
       return { ...r, stale };
     });
 }
+/** Tax still owed for this year, from the tax forecast. Null until the forecast has what it needs. */
+export function taxPot(today = athensDate()) {
+  const year = Number(today.slice(0, 4)),
+    f = taxForecast(year);
+  if (!f.income || f.vatRemaining === null) return null;
+  return [
+    { label: `VAT ${year}`, cents: Math.max(0, f.vatRemaining), due: "with your next VAT returns" },
+    { label: `Income tax ${year}`, cents: Math.max(0, f.income.additional + f.receiptCharge), due: `from 31 July ${year + 1}` },
+  ];
+}
 export function cashPlan(today = athensDate()) {
   const inputs = cashInputs(),
     accounts = bankFreshness(today),
@@ -318,10 +329,14 @@ export function cashPlan(today = athensDate()) {
   }
   const upcomingCents = upcoming.reduce((s, r) => s + r.amountCents, 0),
     stale = accounts.some((a) => a.stale);
+  // A reserve you typed wins; otherwise the forecast sets it.
+  const pot = inputs.taxReserveCents === null ? taxPot(today) : null,
+    taxReserveCents =
+      inputs.taxReserveCents ?? (pot ? pot.reduce((s, p) => s + p.cents, 0) : null);
   const availableCents =
-    balancesCents !== null && inputs.taxReserveCents !== null
+    balancesCents !== null && taxReserveCents !== null
       ? balancesCents -
-        inputs.taxReserveCents -
+        taxReserveCents -
         inputs.bufferCents -
         upcomingCents
       : null;
@@ -329,6 +344,8 @@ export function cashPlan(today = athensDate()) {
     today,
     until,
     ...inputs,
+    taxReserveCents,
+    taxPot: pot,
     balancesCents,
     upcomingCents,
     availableCents,

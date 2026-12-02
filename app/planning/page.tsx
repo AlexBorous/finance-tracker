@@ -73,6 +73,24 @@ export default async function Planning({
             <dd>{money(plan.availableCents)}</dd>
           </div>
         </dl>
+        {plan.taxPot && (
+          <div className="plan-pot">
+            <p>
+              Tax reserve, from your tax forecast:{" "}
+              {plan.taxPot.map((p, i) => (
+                <span key={p.label}>
+                  {i > 0 && " · "}
+                  {p.label} <b>{formatCents(p.cents)}</b> {p.due}
+                </span>
+              ))}
+            </p>
+            <p>
+              Keep it in a savings account or money market fund you can
+              withdraw from any day, not in stocks. Paying the income tax in
+              one go by 31 July has given 2 to 4% off.
+            </p>
+          </div>
+        )}
         <p className="plan-caption">
           Planning estimate, not an AADE debt statement.
         </p>
@@ -98,8 +116,9 @@ export default async function Planning({
                   <input
                     name="taxReserve"
                     inputMode="decimal"
+                    placeholder={plan.taxPot ? "From your tax forecast" : undefined}
                     defaultValue={
-                      plan.taxReserveCents === null
+                      plan.taxPot || plan.taxReserveCents === null
                         ? ""
                         : (plan.taxReserveCents / 100).toFixed(2)
                     }
@@ -116,7 +135,7 @@ export default async function Planning({
                 </label>
               </div>
               <p className="plan-caption">
-                Leave tax reserve blank if unconfirmed.
+                Leave tax reserve blank to use your tax forecast.
               </p>
               <label>
                 Source or assumptions
