@@ -36,11 +36,12 @@ export function getDeployment(): Deployment {
     ["origin", /^https:\/\/[a-z0-9.-]+$/],
     ["accessIssuer", /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/],
     ["accessAudience", /^[0-9a-f]{64}$/],
-    ["ownerEmail", /^[^@\s]+@[^@\s]+\.[^@\s]+$/],
+    // Lowercase only: the email also names the cloud workspace, so "You@" and "you@" would be two different books.
+    ["ownerEmail", /^[^@\sA-Z]+@[^@\sA-Z]+\.[^@\sA-Z]+$/],
   ];
   for (const [key, pattern] of checks)
     if (typeof value[key] !== "string" || !pattern.test(value[key]))
-      throw new Error(`${FILE}: "${key}" is missing or invalid.`);
+      throw new Error(`${FILE}: "${key}" is missing or invalid${key === "ownerEmail" ? " (a lowercase email address)" : ""}.`);
   if (value.profile !== undefined && (typeof value.profile !== "string" || !value.profile))
     throw new Error(`${FILE}: "profile" must be a profile name or left out.`);
   return value as Deployment;

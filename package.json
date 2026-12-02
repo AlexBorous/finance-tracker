@@ -17,13 +17,12 @@
     "reclassify": "tsx scripts/reclassify.ts",
     "schedule:install": "zsh scripts/install-schedule.sh",
     "typecheck": "cf workers types && tsc --noEmit",
+    "test": "tsx scripts/test.ts",
+    "test:smoke": "pnpm build && pnpm build:cloud && tsx scripts/tests/ux-routes.test.ts && tsx scripts/tests/cloud-runtime.test.ts",
     "dev:cloud": "vite dev --host 127.0.0.1 --port 3458",
     "build:cloud": "vite build",
     "deploy:cloud": "tsx scripts/deploy-cloud.ts",
     "import:cloud": "tsx scripts/import-cloud.ts",
-    "test:cloud": "tsx scripts/tests/access.test.ts && tsx scripts/tests/bank-cloud-client.test.ts && tsx scripts/tests/cloud-runtime.test.ts",
-    "test:mobile-api": "tsx scripts/tests/mobile.test.ts && tsx scripts/tests/mobile-api.test.ts",
-    "test:features": "tsx scripts/tests/planning.test.ts && tsx scripts/tests/mobile-features.test.ts",
     "publish:android": "tsx scripts/publish-android.ts"
   },
   "pnpm": {

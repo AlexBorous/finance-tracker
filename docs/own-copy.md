@@ -33,6 +33,8 @@ Copy each `*.example.json` in `config/` to the same name without `.example`, and
 | `accounts.json` | Your bank accounts |
 | `deployment.json` | Account ID, Worker name, bucket name, app URL (`origin`) and your email |
 
+Write `ownerEmail` in lowercase and don't change it after you deploy: it also names your cloud workspace, so a different email opens an empty one (your books stay under the old email). ✉️
+
 In `deployment.json`, leave `accessIssuer` and `accessAudience` as the example values for now. You'll fill them in at step 5. Until then the app turns away every request, so it's never open to anyone. 🙅
 
 **Optional extras** (easiest to add now, before step 4):

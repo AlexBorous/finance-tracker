@@ -83,7 +83,7 @@ Not tax advice. Anything uncertain goes to the audit queue.
 
 The tax page opens one task at a time: VAT, personal receipts, checks, or invoices. The VAT workbench explains the recorded difference and provides local payment/credit and purchase scenarios. It never labels the invoice difference as an outstanding AADE debt. Business purchase categories and vendor VAT treatment are separate: passenger-car leasing can be recorded as a full business purchase while its VAT remains excluded. Equipment purchase values do not imply immediate tax expensing rather than depreciation. Accountant starter questions and generated follow-ups are in Greek.
 
-To check a production build while the local dev server is running, use `NEXT_BUILD_DIR=.next-check FINANCE_DB=/tmp/finance-build-test.db pnpm build`, then `NEXT_BUILD_DIR=.next-check pnpm tsx scripts/tests/ux-routes.test.ts`. VAT regressions: `pnpm tsx scripts/tests/vat.test.ts` and `pnpm tsx scripts/tests/vat-ledger.test.ts`.
+Tests: `pnpm test` runs every unit test, each on its own temporary database, so your books are never touched. `pnpm test:smoke` builds both apps and checks every page in Next.js and in the Cloudflare runtime. To check a production build while the dev server is running, use `NEXT_BUILD_DIR=.next-check FINANCE_DB=/tmp/finance-build-test.db pnpm build`, then `NEXT_BUILD_DIR=.next-check pnpm tsx scripts/tests/ux-routes.test.ts`.
 
 ### Cash plan, receipts and recovery
 

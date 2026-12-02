@@ -37,29 +37,25 @@ Use Node 24 and pnpm.
 ```sh
 pnpm install
 pnpm typecheck
-pnpm build:cloud
-pnpm test:cloud
-pnpm exec cf deploy --prebuilt
+pnpm test
+pnpm test:smoke
+pnpm deploy:cloud
 ```
 
 The source of truth is `cloudflare.config.ts`, which reads the account, Worker, bucket, Access and owner values from the git-ignored `config/deployment.json`. `pnpm deploy:cloud` checks `config/clients.json`, builds, deploys, and sends the clients list as the `CLIENTS_CONFIG` Worker secret. The workspace applies that list on the next request when it has changed, so client changes need no upload: edit the file and deploy. The account is explicitly selected in that configuration. A normal deployment preserves Worker secrets and durable storage.
 
 Cloudflare secrets currently hold `MYDATA_USER_ID`, `MYDATA_SUBSCRIPTION_KEY`, `MYDATA_ENV`, `ENABLEBANKING_APP_ID`, and `ENABLEBANKING_PRIVATE_KEY`. Never put their values in source control. Cloudflare types are generated into the ignored `.cloudflare/types/` directory during typechecking. Local cloud state and build output are also ignored.
 
-## Migration record
+## One-time import
 
-On 2026-11-12, a consistent SQLite backup was imported with matching row counts across all 15 tables. Private configuration was imported separately into `workspace_config`.
-
-The source backup and migration files are in the git-ignored `data/cloud-migration/` directory. `scripts/prepare-cloud-migration.ts` creates a consistent backup and private import artifacts; it does not overwrite production. The importer rejects a second import and refuses to overwrite existing transactions. Its temporary credential was removed from Cloudflare after import, so `/__migration` is disabled. Do not reintroduce that secret for normal deploys.
-
-Validated: all eleven main pages in workerd, a persisted server action, private stylesheet serving, exact forecast parity with the source snapshot, JWT acceptance/rejection and cross-origin-write rejection, local VAT/tax/import/search/bank/myDATA regressions, and live Access protection of pages/API/assets. The final email-code login must be completed by the owner; it was not impersonated during deployment.
+`pnpm import:cloud` moves the local books into a new workspace. `scripts/prepare-cloud-migration.ts` writes a consistent SQLite backup and the private import files to the git-ignored `data/cloud-migration/` directory, without touching production. The import runs with a temporary `MIGRATION_TOKEN` secret, which is deleted afterwards, so `/__migration` is switched off again. The importer rejects a second import and refuses to overwrite existing transactions. Don't keep `MIGRATION_TOKEN` set for normal deploys.
 
 
 ## Finance tools, files and distribution
 
 Enable R2 on the same account, create the private `private-finance-files` bucket, and bind it as `FINANCE_FILES` using `cloudflare.config.ts`. Do not enable an r2.dev domain, custom public domain or CORS policy. The existing owner Access policy protects browser receipt, recovery and download routes. The existing `/api/mobile/*` bypass remains limited to the Worker's exact path/method allowlist; added native paths authenticate bearer tokens directly before framework dispatch.
 
-Validate with `pnpm typecheck`, `pnpm test:features`, `pnpm test:mobile-api`, `pnpm build:cloud`, then `pnpm test:cloud`. Deploy using the existing cloud command. Build the debug APK with the documented JDK, then run `CLOUDFLARE_ACCOUNT_ID=<account> pnpm publish:android`. The publisher verifies the APK signature, uploads the binary and publishes version/size/SHA-256 metadata to the private bucket. `/mobile` reads this metadata and `/mobile/download` streams the private APK after owner authentication. Preserve the same signing key for updates; this is still a private debug-signed preview.
+Validate with `pnpm typecheck`, `pnpm test` and `pnpm test:smoke`, then deploy with `pnpm deploy:cloud`. Build the debug APK with the documented JDK, then run `pnpm publish:android`. The publisher verifies the APK signature, uploads the binary and publishes version/size/SHA-256 metadata to the private bucket. `/mobile` reads this metadata and `/mobile/download` streams the private APK after owner authentication. Preserve the same signing key for updates; this is still a private debug-signed preview.
 
 The next hourly schedule creates the first verified backup, and later schedules keep one per Athens day. The owner can also create one immediately from `/recovery`. Failed backups retain the previous verified snapshot and record a visible failure; backup failures do not prevent bank synchronization at its scheduled hour. See `docs/backup-recovery.md` for the tested recovery procedure and limits.
 
