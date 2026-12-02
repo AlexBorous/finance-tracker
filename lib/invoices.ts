@@ -101,7 +101,10 @@ export function updateDraft(id: number, input: { lineDescription: string; issueD
     { vat_rate: number; withholding_rate: number; payment_terms_days: number; hourly_rate_cents: number | null } | undefined;
   if (!inv) throw new Error("Only drafts can be changed.");
   if (!input.lineDescription.trim()) throw new Error("The description can't be empty.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.issueDate) || Number.isNaN(Date.parse(input.issueDate))) throw new Error("Choose a real issue date.");
+  // Date.parse accepts impossible days such as 2026-02-30, so check the date round-trips.
+  const parsedIssue = new Date(`${input.issueDate}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.issueDate) || Number.isNaN(parsedIssue.getTime()) || isoDate(parsedIssue) !== input.issueDate)
+    throw new Error("Choose a real issue date.");
   const number = (raw: string | undefined, label: string) => {
     const value = Number(String(raw ?? "").trim().replace(",", "."));
     if (!Number.isFinite(value) || value <= 0) throw new Error(`Enter the ${label} as a positive number.`);

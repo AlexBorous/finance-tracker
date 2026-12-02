@@ -1,10 +1,16 @@
-/** Offline test of the bank sync against a fake Enable Banking API. Run: FINANCE_DB=/tmp/x.db pnpm tsx scripts/tests/banksync.test.ts */
+/** Offline test of the bank sync against a fake Enable Banking API. Uses only a temporary database. Run: pnpm tsx scripts/tests/banksync.test.ts */
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { EnableBanking, makeJwt } from "../../lib/enablebanking";
-import { completeConnection, startConnection, syncAll, bankSyncSummary } from "../../lib/banksync";
-import { importCsv } from "../../lib/importer";
-import { getDb } from "../../lib/db";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// Before the app modules load, so they never open the real data/finance.db.
+process.env.FINANCE_DB = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "finance-banksync-test-")), "test.db");
+const { EnableBanking, makeJwt } = await import("../../lib/enablebanking");
+const { completeConnection, startConnection, syncAll, bankSyncSummary } = await import("../../lib/banksync");
+const { importCsv } = await import("../../lib/importer");
+const { getDb } = await import("../../lib/db");
 
 async function main() {
   const db = getDb();

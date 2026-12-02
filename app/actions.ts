@@ -108,9 +108,11 @@ export async function markInvoiceIssued(form: FormData) {
   if (str(form, "confirm") !== "1") redirect(`/invoices/${id}?error=` + encodeURIComponent("Tick the box to confirm the amounts match what you issued.") + "#record-mark");
   const other = getDb().prepare("SELECT period FROM invoices WHERE mark = ? AND id != ?").get(mark, id) as { period: string } | undefined;
   if (other) redirect(`/invoices/${id}?error=` + encodeURIComponent(`This MARK is already recorded on the ${other.period} invoice. Each invoice has its own MARK.`));
-  getDb()
-    .prepare("UPDATE invoices SET status = 'issued', mark = ?, number = ?, issue_date = COALESCE(NULLIF(?, ''), issue_date), issued_at = datetime('now') WHERE id = ?")
+  // Only a draft can be issued: a repeated or stale submit must not undo "paid" or replace a recorded MARK.
+  const issued = getDb()
+    .prepare("UPDATE invoices SET status = 'issued', mark = ?, number = ?, issue_date = COALESCE(NULLIF(?, ''), issue_date), issued_at = datetime('now') WHERE id = ? AND status = 'draft'")
     .run(mark, number || null, issueDate, id);
+  if (!issued.changes) redirect(`/invoices/${id}?error=` + encodeURIComponent("This invoice is no longer a draft. Reopen it as a draft first if the MARK was wrong."));
   matchInvoicePayments();
   revalidatePath("/", "layout");
   redirect(`/invoices/${id}`);

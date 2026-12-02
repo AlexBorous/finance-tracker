@@ -1,8 +1,14 @@
 /** Identical transactions without entry_reference (Eurobank) must all be kept, and stay stable across syncs. */
 import assert from "node:assert/strict";
-import { ingestApiTransaction } from "../../lib/banksync";
-import { getDb } from "../../lib/db";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import type { EbTransaction } from "../../lib/enablebanking";
+
+// Before the app modules load, so they never open the real data/finance.db.
+process.env.FINANCE_DB = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "finance-twins-test-")), "test.db");
+const { ingestApiTransaction } = await import("../../lib/banksync");
+const { getDb } = await import("../../lib/db");
 
 const db = getDb();
 db.prepare("INSERT OR IGNORE INTO accounts (id,name,institution,scope) VALUES ('eb-p','Eurobank personal','eurobank','personal')").run();

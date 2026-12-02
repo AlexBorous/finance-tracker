@@ -53,8 +53,14 @@ try {
   const result = await postImport(secrets.MIGRATION_TOKEN, fs.readFileSync(PAYLOAD, "utf8"));
   console.log("Imported:", JSON.stringify(result));
 } finally {
-  // The token only exists for this import. Removing it switches /__migration off again.
-  run(["exec", "cf", "workers", "secrets", "delete", "MIGRATION_TOKEN", "--worker", workerName, "-f", ...profileArgs], true);
+  // Local copies of the secrets go first, whatever happened above.
   fs.rmSync(SECRETS, { force: true });
   fs.rmSync(PAYLOAD, { force: true });
+  // The token only exists for this import. Removing it switches /__migration off again.
+  // A failure here is reported without hiding the error that ended the import.
+  try {
+    run(["exec", "cf", "workers", "secrets", "delete", "MIGRATION_TOKEN", "--worker", workerName, "-f", ...profileArgs], true);
+  } catch {
+    console.error(`Could not remove MIGRATION_TOKEN. Remove it with: pnpm exec cf workers secrets delete MIGRATION_TOKEN --worker ${workerName}`);
+  }
 }
