@@ -87,4 +87,8 @@ Tests: `pnpm test` runs every unit test, each on its own temporary database, so 
 
 ### Cash plan, receipts and recovery
 
-`/planning` shows a 30-day EUR cash plan with explicit tax reserve/buffer inputs, confirmed recurring bills, suggestions from payment history and bank freshness. `/receipts` stores private photo/PDF originals and links them to transactions. Android 0.3 adds the Plan tab, transaction edits with conflict protection, accountant flags, camera/document receipt capture and sharing from other apps. `/mobile` hosts the owner-protected APK download. `/recovery` creates and verifies cloud snapshots, including independent receipt copies. See [backup and recovery](docs/backup-recovery.md) for storage and recovery limits. Run `pnpm test:features` for domain and API boundary checks; cloud integration is covered by `pnpm test:cloud` after `pnpm build:cloud`.
+`/planning` shows a 30-day EUR cash plan with explicit tax reserve/buffer inputs, confirmed recurring bills, suggestions from payment history and bank freshness. `/receipts` stores private photo/PDF originals and links them to transactions. Android 0.3 adds the Plan tab, transaction edits with conflict protection, accountant flags, camera/document receipt capture and sharing from other apps. `/mobile` hosts the owner-protected APK download. `/recovery` creates and verifies cloud snapshots, including independent receipt copies. See [backup and recovery](docs/backup-recovery.md) for storage and recovery limits. `pnpm test` covers the domain and API checks, and `pnpm test:smoke` covers the cloud runtime.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
